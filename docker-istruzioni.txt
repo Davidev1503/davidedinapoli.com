@@ -1,0 +1,147 @@
+================================================================
+GUIDA DEFINITIVA: SETUP DOCKER PER PHP (REPOSITORY + SERVICE)
+================================================================
+
+1. STRUTTURA DELLE CARTELLE
+---------------------------
+Crea la seguente struttura nel tuo PC:
+
+mio-progetto/
+├── .env                  # Variabili sensibili (DB_PASS, ecc.)
+├── .dockerignore         # File da escludere dalla build Docker
+├── docker-compose.yml    # Orchestratore dei container
+├── docker/
+│   ├── nginx/
+│   │   └── default.conf  # Configurazione Web Server
+│   └── php/
+│       └── Dockerfile    # Personalizzazione immagine PHP
+├── public/
+│   └── index.php         # Entry point (unico file pubblico)
+├── src/                  # Logica (Services, Repositories, Models)
+├── config/               # Configurazioni app
+├── routes/               # Rotte dell'applicazione
+└── views/                # File HTML/Template
+
+
+2. CONFIGURAZIONE DOCKER
+---------------------------
+
+FILE: docker-compose.yml
+---------------------------
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: php_app
+    volumes:
+      - .:/var/www/html
+    networks:
+      - app_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_server
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - app_network
+
+  db:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: mio_database
+    ports:
+      - "3306:3306"
+    networks:
+      - app_network
+
+networks:
+  app_network:
+    driver: bridge
+
+
+FILE: docker/php/Dockerfile
+---------------------------
+FROM php:8.2-fpm
+
+# Installazione estensioni PHP per MySQL e utility
+RUN apt-get update && apt-get install -y \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    zip \
+    unzip \
+    git \
+    && docker-php-ext-install pdo_mysql bcmath gd
+
+# Installazione Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+
+FILE: docker/nginx/default.conf
+---------------------------
+server {
+    listen 80;
+    index index.php index.html;
+    server_name localhost;
+    root /var/www/html/public;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass php:9000;
+        fastcgi_index index.php;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+}
+
+
+FILE: .dockerignore
+---------------------------
+.git
+.env
+vendor/
+node_modules/
+docker/
+docker-compose.yml
+
+
+3. COMANDI PRINCIPALI
+---------------------------
+
+> AVVIO STANDARD:
+docker compose up -d
+
+> IL TRUCCO DEL "PRO" (Ricostruzione totale):
+Se modifichi il Dockerfile o aggiungi estensioni, usa:
+docker compose up -d --build
+
+> SPEGNIMENTO:
+docker compose down
+
+> VEDERE I LOG:
+docker compose logs -f
+
+
+4. NOTE ARCHITETTURALI (Repository + Service)
+---------------------------
+- public/index.php: Riceve la richiesta.
+- src/Repositories: Unica parte che interroga il DB (SQL).
+- src/Services: Contiene la logica di business (calcoli, regole).
+- .env: Deve stare nella root, mai in sottocartelle, e mai su Git.
+
+================================================================

@@ -1,0 +1,43 @@
+# --- Ambiente e Sicurezza (CRITICO) ---
+# Mai caricare le credenziali o i parametri di configurazione locale
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+auth.json
+
+# --- PHP / Composer ---
+# Le dipendenze vanno scaricate tramite 'composer install', non caricate su Git
+/vendor/
+.phpunit.result.cache
+.phpunit.cache/
+composer.phar
+vfs/
+
+# --- Log e Cache ---
+# Escludiamo i file di log ma manteniamo la cartella se necessario (usando un file .gitkeep)
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/views/*.php
+storage/framework/sessions/*
+temp/
+/cache/
+/logs/
+
+# --- Docker ---
+# Generalmente i file Docker SI caricano su Git per permettere ad altri di avviare il progetto.
+# Rimuovi le righe sotto se vuoi che i tuoi colleghi vedano il docker-compose.
+# .dockerignore
+# docker-compose.yml
+
+# --- IDE e Sistema Operativo ---
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db

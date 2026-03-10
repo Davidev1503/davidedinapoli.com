@@ -1,0 +1,28 @@
+# Git
+.git
+.gitignore
+
+# Docker configuration
+docker/
+docker-compose.yml
+.dockerignore
+
+# PHP / Composer
+vendor/
+.phpunit.result.cache
+composer.phar
+
+# Log e Cache (dipende dal framework, ma in genere:)
+storage/logs/*.log
+temp/
+storage/cache/
+
+# Ambiente e segreti (FONDAMENTALE per la sicurezza)
+.env
+.env.local
+auth.json
+
+# File di sistema e IDE
+.DS_Store
+.idea/
+.vscode/

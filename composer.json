@@ -1,0 +1,17 @@
+{
+    "type": "project",
+    "authors": [
+        {
+            "name": "Davide Dinapoli",
+            "email": "davide.228.dev@gmail.com",
+            "homepage": "https://www.davidedinapoli.com",
+            "role": "Developer"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "require": {}
+}
